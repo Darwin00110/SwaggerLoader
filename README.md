@@ -4,7 +4,7 @@ SwaggerLoader e uma ferramenta pensada para simplificar o desenvolvimento de API
 
 Ele automatiza o acesso ao Swagger/OpenAPI com uma tecla de atalho configuravel, funciona tanto em ambiente local quanto em ambiente hospedado e ainda pode iniciar junto com o Windows usando a ultima configuracao salva pelo usuario.
 
-![alt](https://img.shields.io/badge/logo-javascript-red?logo=python&logoColor=red)
+![alt](https://img.shields.io/badge/logo-python?logo=python)
 ## Problema que ele resolve
 
 Em muitos projetos de API, o desenvolvedor precisa:
