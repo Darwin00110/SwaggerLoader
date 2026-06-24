@@ -1,169 +1,113 @@
 # SwaggerLoader
 
-SwaggerLoader e uma ferramenta pensada para simplificar o desenvolvimento de APIs em diferentes linguagens, eliminando a necessidade de abrir o Swagger manualmente a cada teste.
+> Pare de abrir o Swagger na mão. Pressione uma tecla.
 
-Ele automatiza o acesso ao Swagger/OpenAPI com uma tecla de atalho configuravel, funciona tanto em ambiente local quanto em ambiente hospedado e ainda pode iniciar junto com o Windows usando a ultima configuracao salva pelo usuario.
+Ferramenta de linha de comando que automatiza o acesso ao Swagger/OpenAPI durante o desenvolvimento de APIs — com suporte a ambiente local, deploy remoto e inicialização automática com o Windows.
 
-![alt](https://img.shields.io/badge/logo-python?logo=python)
-## Problema que ele resolve
+---
 
-Em muitos projetos de API, o desenvolvedor precisa:
+## O problema
 
-- abrir o navegador;
-- lembrar a URL correta;
-- procurar o endpoint do Swagger;
-- repetir isso varias vezes ao longo do dia.
+Todo desenvolvedor que trabalha com APIs passa por isso várias vezes por dia:
 
-Isso consome tempo, quebra o fluxo de desenvolvimento e deixa tarefas simples mais cansativas do que deveriam ser.
+1. Abre o navegador
+2. Lembra (ou procura) a porta certa
+3. Digita a URL do Swagger
+4. Repete isso dezenas de vezes
 
-O SwaggerLoader resolve isso ao transformar o acesso ao Swagger em uma acao unica: pressionar uma tecla.
+São segundos que viram minutos. Minutos que quebram o fluxo.
 
-## O que o projeto faz
+**SwaggerLoader resolve isso com uma tecla.**
 
-- Abre o Swagger automaticamente com uma hotkey configurada.
-- Funciona em `modo local`, abrindo `http://localhost:PORTA/swagger/index.html`.
-- Funciona em `modo deploy`, abrindo a URL completa informada pelo usuario.
-- Salva a configuracao em arquivo JSON para reutilizacao futura.
-- Permite iniciar junto com o Windows usando a ultima configuracao registrada.
-- Pode ser empacotado em um executavel unico com Nuitka.
-
-## Para quem foi feito
-
-Este projeto foi pensado para:
-
-- desenvolvedores que trabalham com varias APIs;
-- equipes que precisam testar rotas com frequencia;
-- pessoas que nao querem perder tempo abrindo Swagger manualmente;
-- cenarios onde a API roda localmente ou em servidor remoto;
-- profissionais que valorizam automacao simples e util no dia a dia.
+---
 
 ## Como funciona
 
-O fluxo e simples:
-
-1. O usuario informa o modo de uso:
-   - `-l` para ambiente local;
-   - `-d` para ambiente deploy.
-2. Define a hotkey.
-3. Informa a porta ou a URL completa.
-4. O programa salva a configuracao.
-5. Ao pressionar a hotkey, o navegador abre o Swagger corretamente.
-6. Se `--config true` for ativado, o executavel passa a iniciar junto com o Windows.
-
-## Exemplo de uso
-
-### Modo local
-
 ```bash
+# Ambiente local — abre http://localhost:5000/swagger/index.html ao pressionar DEL
 SwaggerLoader.exe -l del 5000
-```
 
-Ao pressionar `del`, o navegador abre:
-
-```text
-http://localhost:5000/swagger/index.html
-```
-
-### Modo deploy
-
-```bash
+# Ambiente deploy — abre a URL completa ao pressionar DEL
 SwaggerLoader.exe -d del https://api.exemplo.com/swagger
-```
 
-Ao pressionar `del`, o navegador abre a URL informada.
-
-## Configuracao automatica de inicio
-
-O projeto possui um mecanismo de inicializacao automatica via:
-
-```bash
+# Iniciar junto com o Windows usando a última configuração salva
 SwaggerLoader.exe --config true
-```
 
-Quando essa opcao esta ativa, o executavel e copiado para a pasta de inicializacao do Windows e passa a ser carregado toda vez que o usuario ligar o computador, mantendo a ultima hotkey e o ultimo modo configurados.
-
-Para desativar:
-
-```bash
+# Desativar inicialização automática
 SwaggerLoader.exe --config false
 ```
 
-Isso remove o executavel da inicializacao automatica.
+Pressione `ESC` a qualquer momento para encerrar o programa.
 
-## Regras da hotkey
+---
 
-- A hotkey pode ser qualquer tecla valida, como `del`, `f`, `tab` ou `home`.
-- Nao use `esc`, porque ela e reservada para sair do programa.
-- O sistema sempre salva a ultima configuracao inserida.
+## Funcionalidades
+
+- Hotkey configurável para abrir o Swagger instantaneamente
+- Modo local (`-l`) com porta configurável
+- Modo deploy (`-d`) com URL completa
+- Configuração persistida em JSON — sem reconfigurar a cada uso
+- Inicialização automática com o Windows via `--config`
+- Distribuível como executável único sem dependência de Python
+
+---
+
+## Decisões técnicas
+
+**Por que Python?**
+Acesso a hotkeys globais, automação de browser e manipulação de arquivos do sistema — Python resolve isso com bibliotecas maduras e código enxuto.
+
+**Por que Nuitka?**
+Compila Python em executável nativo C — sem necessidade de instalar Python na máquina do usuário. Distribuição em arquivo único via `--onefile`.
+
+**Por que salvar em JSON?**
+Configuração persistida entre sessões sem banco de dados. O programa carrega a última configuração automaticamente se nenhum parâmetro for informado.
+
+**Por que `Program Files`?**
+Instalação em local padrão do sistema, com elevação UAC solicitada automaticamente pelo executável via manifest do Nuitka — sem código de elevação manual.
+
+---
 
 ## Como compilar
 
-O projeto foi preparado para ser compilado com Nuitka.
+**Requisitos**
+- Python 3.10
+- Nuitka (`pip install nuitka`)
+- Compilador MinGW-w64 (incluso na pasta `Driver/`)
 
-### Requisitos
-
-- Python instalado, de preferencia `3.10`.
-- Nuitka instalado.
-- Compilador C/C++ MinGW disponivel no ambiente.
-
-### Passo a passo
-
-1. Instale o Nuitka:
+**Compilação**
 
 ```bash
-pip install nuitka
+python -m nuitka --onefile --windows-uac-admin SwaggerLoader.py
 ```
 
-2. Garanta que o compilador MinGW esteja disponivel no Windows.
+O executável gerado (`SwaggerLoader.exe`) já inclui solicitação de privilégio administrativo e não requer Python instalado.
 
-3. Se voce for manter o compilador dentro da pasta `Driver`, essa pasta deve apontar para a instalacao do MinGW que contem os executaveis de compilacao, como `gcc.exe` e `g++.exe`.
-
-4. Execute o comando de compilacao na raiz do projeto:
-
-```bash
-python -m nuitka --onefile SwaggerLoader.py
-```
-
-5. Ao final, execute o `SwaggerLoader.exe` gerado.
-
-## Sobre a pasta Driver
-
-A pasta `Driver` representa a base do compilador C/C++ usado para gerar o executavel com Nuitka.
-
-Para o uso correto:
-
-- a pasta precisa conter uma instalacao funcional do MinGW-w64;
-- o compilador deve estar acessivel para o Nuitka;
-- se necessario, adicione o caminho do `bin` do MinGW ao `PATH` do Windows.
-
-Em termos praticos, o importante nao e apenas ter a pasta, mas sim ter dentro dela um compilador que o Nuitka consiga usar para gerar o binario final.
+---
 
 ## Estrutura do projeto
 
-- `SwaggerLoader.py`: codigo principal da ferramenta.
-- `SwaggerLoader.exe`: versao compilada para uso final.
-- `Driver/`: base do compilador C/C++ usado no processo de compilacao.
-- `SwaggerLoader.dist/`: arquivos gerados pela compilacao.
-- `SwaggerLoader.build/`: arquivos intermediarios de build.
+```
+SwaggerLoader/
+├── SwaggerLoader.py       # código principal
+├── SwaggerLoader.exe      # executável compilado
+├── Driver/                # compilador MinGW-w64 para o Nuitka
+├── SwaggerLoader.dist/    # arquivos de distribuição
+└── SwaggerLoader.build/   # arquivos intermediários de build
+```
 
-## Valor do projeto
+---
 
-O maior valor do SwaggerLoader esta em reduzir atrito no desenvolvimento.
+## Stack
 
-Em vez de abrir o Swagger manualmente toda vez, o usuario ganha:
+`Python` `Nuitka` `keyboard` `JSON` `Windows API (UAC)`
 
-- mais velocidade para testar APIs;
-- menos cliques repetitivos;
-- menos erro humano ao digitar URL ou porta;
-- uma experiencia mais fluida para ambientes locais e remotos;
-- uma ferramenta simples, util e focada em produtividade.
+---
 
-## Observacoes
+## Contexto
 
-- Se nenhum parametro for informado, o projeto tenta carregar a configuracao salva anteriormente.
-- O sistema trabalha com uma unica configuracao ativa por vez.
-- O comportamento de inicio automatico depende da configuracao registrada com `--config`.
+SwaggerLoader nasceu de uma necessidade real durante o desenvolvimento de APIs com ASP.NET Core — repetir o acesso ao Swagger dezenas de vezes por dia quebrava o ritmo de trabalho.
 
-## Resumo
+A solução foi automatizar o que era repetitivo e transformar uma ação de quatro passos em uma tecla.
 
-SwaggerLoader e uma ferramenta de automacao para acesso rapido ao Swagger, feita para economizar tempo e manter o foco do desenvolvedor naquilo que importa: construir e validar APIs com menos friccao.
+Projeto desenvolvido por [Darwin](https://github.com/Darwin00110) como parte do ecossistema de ferramentas de produtividade para desenvolvimento backend.
